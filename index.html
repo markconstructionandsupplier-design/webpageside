@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mark Construction & Suppliers</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: #fefefe; color: #1e2a3a; line-height: 1.5; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    .btn { display: inline-block; background: #e67e22; color: white; padding: 10px 24px; border-radius: 40px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; transition: 0.2s; }
+    .btn-outline { background: transparent; border: 2px solid #e67e22; color: #e67e22; }
+    .btn-outline:hover, .btn:hover { background: #cf711f; color: white; }
+    .section-title { font-size: 2rem; text-align: center; margin-bottom: 2rem; padding-bottom: 0.75rem; position: relative; }
+    .section-title::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: #e67e22; }
+    header { background: #1e2a3a; color: white; position: sticky; top: 0; z-index: 100; padding: 0.8rem 0; }
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-img { height: 55px; width: auto; object-fit: contain; background: transparent; }
+    .company-name { font-weight: 700; font-size: 1.2rem; line-height: 1.2; }
+    .company-name small { font-size: 0.7rem; font-weight: normal; display: block; color: #e67e22; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+    .nav-links a { color: white; text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links .active-link { color: #e67e22; }
+    .login-btn { background: #e67e22; padding: 6px 18px; border-radius: 40px; }
+    .menu-toggle { display: none; font-size: 1.8rem; background: none; border: none; color: white; cursor: pointer; }
+    .hero { background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), var(--hero-bg, url('https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=1600')) center/cover; min-height: 70vh; display: flex; align-items: center; text-align: center; color: white; }
+    .hero-content h1 { font-size: 2.8rem; margin-bottom: 1rem; }
+    .hero-content p { font-size: 1.2rem; max-width: 700px; margin: 0 auto 1.8rem; }
+    .services-grid, .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 2rem; }
+    .service-card, .project-card { background: white; border-radius: 20px; padding: 1.8rem; box-shadow: 0 8px 20px rgba(0,0,0,0.05); transition: 0.2s; }
+    .project-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 12px; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    footer { background: #0f172a; color: #cbd5e1; text-align: center; padding: 2rem; margin-top: 3rem; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
+    .modal-card { background: white; max-width: 420px; width: 90%; padding: 2rem; border-radius: 28px; text-align: center; }
+    .modal-card input, .modal-card select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 60px; }
+    .admin-panel, .user-panel { background: #f1f5f9; min-height: 100vh; padding: 2rem 0; display: none; }
+    .dashboard-card { background: white; border-radius: 28px; padding: 1.8rem; margin-bottom: 2rem; box-shadow: 0 6px 14px rgba(0,0,0,0.05); }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { font-weight: 600; display: block; margin-bottom: 6px; }
+    .project-item { background: #f8fafc; padding: 1rem; border-radius: 20px; margin-bottom: 1rem; border-left: 4px solid #e67e22; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .nav-links { display: none; width: 100%; flex-direction: column; padding: 1rem 0; gap: 1rem; }
+      .nav-links.active { display: flex; }
+      .hero-content h1 { font-size: 1.8rem; }
+      .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .logo-img { height: 40px; }
+    }
+    .error-msg { color: #dc2626; font-size: 0.8rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal">
+  <div class="modal-card">
+    <h2>🔐 Login Portal</h2>
+    <select id="loginType">
+      <option value="admin">Admin Login</option>
+      <option value="user">User Login</option>
+    </select>
+    <input type="text" id="loginUsername" placeholder="Username">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button id="doLoginBtn" class="btn">Login</button>
+    <div id="loginErrorMsg" class="error-msg"></div>
+    <p style="margin-top: 12px;"><a href="#" id="showRegisterLink">Create user account</a></p>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div id="registerModal" class="modal">
+  <div class="modal-card">
+    <h2>📝 Register</h2>
+    <input type="text" id="regName" placeholder="Full Name">
+    <input type="text" id="regUsername" placeholder="Username">
+    <input type="email" id="regEmail" placeholder="Email">
+    <input type="password" id="regPassword" placeholder="Password">
+    <button id="doRegisterBtn" class="btn">Register</button>
+    <p><a href="#" id="backToLoginLink">← Back to Login</a></p>
+    <div id="regError" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- PUBLIC SITE -->
+<div id="publicSite">
+  <header>
+    <div class="container nav-bar">
+      <div class="logo-area">
+        <img class="logo-img" id="publicLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e67e22'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28'%3EMC%3C/text%3E%3C/svg%3E" alt="Logo">
+        <div class="company-name" id="publicCompName">Mark Construction & Suppliers Pvt. Ltd.<small>Building Excellence</small></div>
+      </div>
+      <button class="menu-toggle" id="mobileMenuBtn">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#" id="openLoginFromNav" class="login-btn">Login</a></li>
+      </ul>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="hero" style="--hero-bg: url('https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=1600')">
+      <div class="container hero-content">
+        <h1 id="heroTitle">Quality Construction, Trust Delivered</h1>
+        <p id="heroText">Mark Construction & Suppliers – 6+ years of excellence in Nepal.</p>
+        <a href="#contact" class="btn">Get Quote</a>
+      </div>
+    </section>
+    <section id="services" style="padding:4rem 0"><div class="container"><h2 class="section-title">Our Services</h2><div id="servicesList" class="services-grid"></div></div></section>
+    <section id="about" style="padding:4rem 0"><div class="container"><div class="about-grid"><div id="aboutTextArea"></div><div><img id="aboutImg" style="width:100%; border-radius:24px;" src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800"></div></div></div></section>
+    <section id="projects" style="background:#f1f5f9; padding:4rem 0"><div class="container"><h2 class="section-title">Our Projects</h2><div id="projectsList" class="projects-grid"></div></div></section>
+    <section id="contact" style="padding:4rem 0"><div class="container"><h2 class="section-title">Contact Us</h2><div class="contact-grid"><div id="contactDetails"></div><form id="publicContactForm"><input type="text" placeholder="Name" required style="width:100%; margin-bottom:1rem; padding:12px; border-radius:40px; border:1px solid #ccc;"><input type="email" placeholder="Email" required style="width:100%; margin-bottom:1rem; padding:12px; border-radius:40px; border:1px solid #ccc;"><textarea rows="3" placeholder="Message" style="width:100%; margin-bottom:1rem; padding:12px; border-radius:20px; border:1px solid #ccc;"></textarea><button type="submit" class="btn">Send</button></form></div></div></section>
+  </main>
+  <footer><div class="container" id="footerContent"></div></footer>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="admin-panel">
+  <div class="container">
+    <div class="flex-between"><h2>⚙️ Admin Control</h2><div><button id="viewPublicAdmin" class="btn-outline btn">View Site</button><button id="adminLogoutBtn" class="btn" style="margin-left:10px;">Logout</button></div></div>
+    <div class="dashboard-card"><h3>🏢 Company & Logo</h3><div class="form-group"><label>Company Name</label><input type="text" id="adminCompName"></div><div class="form-group"><label>Logo Image (upload PNG/JPG with transparency)</label><input type="file" id="logoUpload" accept="image/*"><br><small>Current logo preview:</small><div><img id="logoPreview" style="max-height:60px; margin-top:8px; background:#f0f0f0;"></div><button id="saveCompanyBtn" class="btn btn-sm">Save Company Details</button></div></div>
+    <div class="dashboard-card"><h3>🏠 Hero Section</h3><div class="form-group"><label>Title</label><input id="adminHeroTitle"></div><div class="form-group"><label>Text</label><textarea id="adminHeroText" rows="2"></textarea></div><div class="form-group"><label>Background Image URL</label><input id="adminHeroBg"></div></div>
+    <div class="dashboard-card"><h3>🛠️ Services</h3><div id="adminServicesContainer"></div><button id="saveServicesBtn" class="btn">Save Services</button></div>
+    <div class="dashboard-card"><h3>📖 About</h3><div class="form-group"><label>Paragraph 1</label><textarea id="adminAboutP1" rows="2"></textarea></div><div class="form-group"><label>Paragraph 2</label><textarea id="adminAboutP2" rows="2"></textarea></div><div class="form-group"><label>Bullet points (comma separated)</label><input id="adminAboutBullets"></div><div class="form-group"><label>About Image URL</label><input id="adminAboutImage"></div></div>
+    <div class="dashboard-card"><h3>🏗️ Projects (Admin adds/deletes)</h3><button id="addNewProjectBtn" class="btn btn-sm" style="margin-bottom:1rem;">+ Add New Project</button><div id="adminProjectsList"></div><button id="saveAllProjectsBtn" class="btn">Save All Projects</button></div>
+    <div class="dashboard-card"><h3>📍 Contact & Social</h3><div class="form-group"><label>Address</label><input id="adminAddress"></div><div class="form-group"><label>Phone</label><input id="adminPhone"></div><div class="form-group"><label>WhatsApp (number)</label><input id="adminWhatsapp"></div><div class="form-group"><label>Email</label><input id="adminEmail"></div><div class="form-group"><label>Facebook URL</label><input id="adminFacebook"></div><div class="form-group"><label>Footer Text</label><input id="adminFooter"></div><button id="saveContactBtn" class="btn">Save Contact & Social</button></div>
+  </div>
+</div>
+
+<!-- USER DASHBOARD -->
+<div id="userDashboard" class="user-panel">
+  <div class="container">
+    <div class="flex-between"><h2>👤 User Dashboard</h2><button id="userLogoutBtn" class="btn">Logout</button></div>
+    <div class="dashboard-card"><h3>Welcome, <span id="userNameSpan"></span>!</h3><p>You can browse the website and contact admin.</p><button id="viewSiteUserBtn" class="btn-outline btn">Visit Website</button></div>
+    <div class="dashboard-card"><h3>Company Info</h3><div id="userCompanyInfo"></div></div>
+  </div>
+</div>
+
+<script>
+  // DEFAULT DATA
+  const DEFAULT_DATA = {
+    hero: { title: "Quality Construction, Trust Delivered", text: "Mark Construction & Suppliers – 15+ years of excellence in Nepal.", bgImage: "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=1600" },
+    services: [
+      { icon: "🏗️", title: "New Construction", desc: "Residential & commercial buildings using modern techniques." },
+      { icon: "🔨", title: "Renovation", desc: "Remodel and upgrade existing structures." },
+      { icon: "📐", title: "Architectural Design", desc: "Creative layout and 3D planning." },
+      { icon: "🏭", title: "Material Supply", desc: "Quality cement, steel, and construction materials." }
+    ],
+    about: { p1: "Mark Construction & Suppliers Pvt. Ltd. has been a trusted name in Nepal since 2008. We deliver top-notch infrastructure with safety and innovation.", p2: "Our expert team ensures timely delivery, cost efficiency, and international standards.", bullets: "500+ happy clients, 15+ years experience, ISO certified", image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800" },
+    projects: [
+      { title: "Sunrise Business Hub", desc: "Commercial complex in Banasthali", image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600" },
+      { title: "Green Valley Residency", desc: "Luxury apartments with eco design", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600" }
+    ],
+    company: { name: "Mark Construction & Suppliers Pvt. Ltd.", logo: "" },
+    contact: { address: "Banasthali, Kathmandu-16, Nepal", phone: "9851331697", whatsapp: "9851331697", email: "markconstructuon33@gmail.com", facebook: "https://www.facebook.com/markconstruction2022", footer: "© 2025 Mark Construction & Suppliers Pvt. Ltd. | Building Nepal" }
+  };
+
+  let users = JSON.parse(localStorage.getItem("mark_users") || '[{"username":"user","password":"user123","name":"Demo User","email":"user@example.com"}]');
+  function saveUsers() { localStorage.setItem("mark_users", JSON.stringify(users)); }
+
+  function loadData() { return JSON.parse(localStorage.getItem("mark_construction_data") || JSON.stringify(DEFAULT_DATA)); }
+  function saveData(data) { localStorage.setItem("mark_construction_data", JSON.stringify(data)); }
+
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+  function renderPublic() {
+    let data = loadData();
+    document.getElementById("heroTitle").innerText = data.hero.title;
+    document.getElementById("heroText").innerText = data.hero.text;
+    document.querySelector(".hero").style.setProperty("--hero-bg", `url('${data.hero.bgImage}')`);
+    let servicesHtml = data.services.map(s => `<div class="service-card"><div style="font-size:2rem;">${s.icon}</div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.desc)}</p></div>`).join('');
+    document.getElementById("servicesList").innerHTML = servicesHtml;
+    let bulletHtml = data.about.bullets.split(',').map(b => "✔ " + b.trim()).join('<br>');
+    document.getElementById("aboutTextArea").innerHTML = `<div><h2 class="section-title" style="text-align:left;">About Us</h2><p>${escapeHtml(data.about.p1)}</p><p>${escapeHtml(data.about.p2)}</p><div>${bulletHtml}</div></div>`;
+    document.getElementById("aboutImg").src = data.about.image;
+    let projHtml = data.projects.map(p => `<div class="project-card"><img src="${p.image}" alt="${escapeHtml(p.title)}"><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.desc)}</p></div>`).join('');
+    document.getElementById("projectsList").innerHTML = projHtml || "<p>No projects added.</p>";
+    document.getElementById("contactDetails").innerHTML = `<p>📍 ${escapeHtml(data.contact.address)}</p><p>📞 ${escapeHtml(data.contact.phone)}</p><p>💬 WhatsApp: <a href="https://wa.me/${data.contact.whatsapp.replace(/\D/g,'')}" target="_blank">${escapeHtml(data.contact.whatsapp)}</a></p><p>✉️ ${escapeHtml(data.contact.email)}</p><p>📘 Facebook: <a href="${data.contact.facebook}" target="_blank">Mark Construction</a></p>`;
+    document.getElementById("footerContent").innerHTML = `<p>${escapeHtml(data.contact.footer)}</p><div><a href="${data.contact.facebook}" target="_blank" style="color:#e67e22;">Facebook</a> | <a href="https://wa.me/${data.contact.whatsapp.replace(/\D/g,'')}" style="color:#25D366;">WhatsApp</a></div>`;
+    document.getElementById("publicCompName").innerHTML = escapeHtml(data.company.name) + "<small>Building Excellence</small>";
+    let logoUrl = data.company.logo && data.company.logo !== "" ? data.company.logo : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e67e22'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28'%3EMC%3C/text%3E%3C/svg%3E";
+    document.getElementById("publicLogo").src = logoUrl;
+  }
+
+  function populateAdmin() {
+    let data = loadData();
+    document.getElementById("adminHeroTitle").value = data.hero.title;
+    document.getElementById("adminHeroText").value = data.hero.text;
+    document.getElementById("adminHeroBg").value = data.hero.bgImage;
+    document.getElementById("adminCompName").value = data.company.name;
+    document.getElementById("logoPreview").src = data.company.logo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e67e22'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28'%3EMC%3C/text%3E%3C/svg%3E";
+    let svcHtml = "";
+    data.services.forEach((s,idx) => {
+      svcHtml += `<div class="project-item"><h4>Service ${idx+1}</h4><div class="form-group"><label>Icon</label><input id="svc_icon_${idx}" value="${escapeHtml(s.icon)}"></div><div class="form-group"><label>Title</label><input id="svc_title_${idx}" value="${escapeHtml(s.title)}"></div><div class="form-group"><label>Description</label><textarea id="svc_desc_${idx}" rows="2">${escapeHtml(s.desc)}</textarea></div></div>`;
+    });
+    document.getElementById("adminServicesContainer").innerHTML = svcHtml;
+    document.getElementById("adminAboutP1").value = data.about.p1;
+    document.getElementById("adminAboutP2").value = data.about.p2;
+    document.getElementById("adminAboutBullets").value = data.about.bullets;
+    document.getElementById("adminAboutImage").value = data.about.image;
+    renderAdminProjects(data.projects);
+    document.getElementById("adminAddress").value = data.contact.address;
+    document.getElementById("adminPhone").value = data.contact.phone;
+    document.getElementById("adminWhatsapp").value = data.contact.whatsapp;
+    document.getElementById("adminEmail").value = data.contact.email;
+    document.getElementById("adminFacebook").value = data.contact.facebook;
+    document.getElementById("adminFooter").value = data.contact.footer;
+  }
+
+  function renderAdminProjects(projects) {
+    let container = document.getElementById("adminProjectsList");
+    container.innerHTML = "";
+    projects.forEach((p, idx) => {
+      let div = document.createElement("div");
+      div.className = "project-item";
+      div.innerHTML = `<strong>Project ${idx+1}</strong><button class="btn btn-sm" data-delidx="${idx}" style="float:right; background:#c00; color:white; border:none; padding:4px 12px; border-radius:20px;">Delete</button>
+        <div class="form-group"><label>Title</label><input class="proj_title" data-idx="${idx}" value="${escapeHtml(p.title)}"></div>
+        <div class="form-group"><label>Description</label><textarea class="proj_desc" data-idx="${idx}" rows="2">${escapeHtml(p.desc)}</textarea></div>
+        <div class="form-group"><label>Image URL</label><input class="proj_img" data-idx="${idx}" value="${escapeHtml(p.image)}"></div>`;
+      container.appendChild(div);
+    });
+    document.querySelectorAll("[data-delidx]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        let idx = parseInt(btn.getAttribute("data-delidx"));
+        let data = loadData();
+        data.projects.splice(idx, 1);
+        saveData(data);
+        populateAdmin();
+        renderPublic();
+      });
+    });
+  }
+
+  function collectServices() {
+    let data = loadData();
+    let newSvcs = [];
+    for(let i=0; i<data.services.length; i++) {
+      newSvcs.push({
+        icon: document.getElementById(`svc_icon_${i}`)?.value || "",
+        title: document.getElementById(`svc_title_${i}`)?.value || "",
+        desc: document.getElementById(`svc_desc_${i}`)?.value || ""
+      });
+    }
+    return newSvcs;
+  }
+
+  function collectProjects() {
+    let projects = [];
+    document.querySelectorAll("#adminProjectsList .project-item").forEach(item => {
+      let title = item.querySelector(".proj_title")?.value || "";
+      let desc = item.querySelector(".proj_desc")?.value || "";
+      let image = item.querySelector(".proj_img")?.value || "";
+      projects.push({ title, desc, image });
+    });
+    return projects;
+  }
+
+  function saveFullAdmin() {
+    let data = loadData();
+    data.hero.title = document.getElementById("adminHeroTitle").value;
+    data.hero.text = document.getElementById("adminHeroText").value;
+    data.hero.bgImage = document.getElementById("adminHeroBg").value;
+    data.services = collectServices();
+    data.about.p1 = document.getElementById("adminAboutP1").value;
+    data.about.p2 = document.getElementById("adminAboutP2").value;
+    data.about.bullets = document.getElementById("adminAboutBullets").value;
+    data.about.image = document.getElementById("adminAboutImage").value;
+    data.projects = collectProjects();
+    data.contact.address = document.getElementById("adminAddress").value;
+    data.contact.phone = document.getElementById("adminPhone").value;
+    data.contact.whatsapp = document.getElementById("adminWhatsapp").value;
+    data.contact.email = document.getElementById("adminEmail").value;
+    data.contact.facebook = document.getElementById("adminFacebook").value;
+    data.contact.footer = document.getElementById("adminFooter").value;
+    data.company.name = document.getElementById("adminCompName").value;
+    saveData(data);
+    renderPublic();
+    alert("All changes saved!");
+  }
+
+  // Logo upload handler
+  document.getElementById("logoUpload")?.addEventListener("change", (e) => {
+    let file = e.target.files[0];
+    if(file) {
+      let reader = new FileReader();
+      reader.onload = function(ev) {
+        let data = loadData();
+        data.company.logo = ev.target.result;
+        saveData(data);
+        document.getElementById("logoPreview").src = ev.target.result;
+        renderPublic();
+        alert("Logo updated successfully! Transparent background preserved.");
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.getElementById("addNewProjectBtn")?.addEventListener("click", () => {
+    let data = loadData();
+    data.projects.push({ title: "New Project", desc: "Description", image: "https://images.unsplash.com/photo-1571068316344-75bc76f6f457?w=600" });
+    saveData(data);
+    populateAdmin();
+    renderPublic();
+  });
+
+  // Auth & UI switching
+  function showPublic() { document.getElementById("publicSite").style.display = "block"; document.getElementById("adminDashboard").style.display = "none"; document.getElementById("userDashboard").style.display = "none"; }
+  function showAdmin() { document.getElementById("publicSite").style.display = "none"; document.getElementById("adminDashboard").style.display = "block"; document.getElementById("userDashboard").style.display = "none"; populateAdmin(); }
+  function showUser() { 
+    document.getElementById("publicSite").style.display = "none"; document.getElementById("adminDashboard").style.display = "none"; document.getElementById("userDashboard").style.display = "block";
+    let currentUser = JSON.parse(sessionStorage.getItem("currentUser")||"{}");
+    document.getElementById("userNameSpan").innerText = currentUser.name || "User";
+    let data = loadData();
+    document.getElementById("userCompanyInfo").innerHTML = `<p><strong>${escapeHtml(data.company.name)}</strong><br>📍 ${data.contact.address}<br>📞 ${data.contact.phone}<br>📧 ${data.contact.email}</p>`;
+  }
+
+  function attemptLogin() {
+    let type = document.getElementById("loginType").value;
+    let username = document.getElementById("loginUsername").value.trim();
+    let pwd = document.getElementById("loginPassword").value;
+    let err = document.getElementById("loginErrorMsg");
+    if(type === "admin") {
+      if(username === "TUFAN" && pwd === "@myCompany") {
+        sessionStorage.setItem("adminAuth", "true");
+        document.getElementById("loginModal").style.display = "none";
+        showAdmin();
+      } else err.innerText = "Admin credentials incorrect.";
+    } else {
+      let user = users.find(u => u.username === username && u.password === pwd);
+      if(user) {
+        sessionStorage.setItem("currentUser", JSON.stringify(user));
+        document.getElementById("loginModal").style.display = "none";
+        showUser();
+      } else err.innerText = "Invalid user credentials.";
+    }
+  }
+
+  function logout() { sessionStorage.removeItem("adminAuth"); sessionStorage.removeItem("currentUser"); showPublic(); renderPublic(); }
+
+  function registerUser() {
+    let name = document.getElementById("regName").value.trim();
+    let uname = document.getElementById("regUsername").value.trim();
+    let email = document.getElementById("regEmail").value.trim();
+    let pwd = document.getElementById("regPassword").value;
+    if(!name || !uname || !email || !pwd) { document.getElementById("regError").innerText = "All fields required"; return; }
+    if(users.find(u=>u.username===uname)) { document.getElementById("regError").innerText = "Username exists"; return; }
+    users.push({ username: uname, password: pwd, name, email });
+    saveUsers();
+    alert("Registration successful! Please login.");
+    document.getElementById("registerModal").style.display = "none";
+    document.getElementById("loginModal").style.display = "flex";
+  }
+
+  window.onload = () => {
+    renderPublic();
+    document.getElementById("openLoginFromNav").onclick = (e) => { e.preventDefault(); document.getElementById("loginModal").style.display = "flex"; };
+    document.getElementById("doLoginBtn").onclick = attemptLogin;
+    document.getElementById("adminLogoutBtn")?.addEventListener("click", logout);
+    document.getElementById("userLogoutBtn")?.addEventListener("click", logout);
+    document.getElementById("viewPublicAdmin")?.addEventListener("click", showPublic);
+    document.getElementById("viewSiteUserBtn")?.addEventListener("click", showPublic);
+    document.getElementById("saveCompanyBtn")?.addEventListener("click", saveFullAdmin);
+    document.getElementById("saveServicesBtn")?.addEventListener("click", saveFullAdmin);
+    document.getElementById("saveAllProjectsBtn")?.addEventListener("click", saveFullAdmin);
+    document.getElementById("saveContactBtn")?.addEventListener("click", saveFullAdmin);
+    document.getElementById("showRegisterLink")?.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("loginModal").style.display = "none"; document.getElementById("registerModal").style.display = "flex"; });
+    document.getElementById("backToLoginLink")?.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("registerModal").style.display = "none"; document.getElementById("loginModal").style.display = "flex"; });
+    document.getElementById("doRegisterBtn")?.addEventListener("click", registerUser);
+    document.getElementById("mobileMenuBtn").onclick = () => document.getElementById("navLinks").classList.toggle("active");
+    document.getElementById("publicContactForm").onsubmit = (e) => { e.preventDefault(); alert("Thank you! We'll contact you soon."); e.target.reset(); };
+    if(sessionStorage.getItem("adminAuth") === "true") showAdmin();
+    else if(sessionStorage.getItem("currentUser")) showUser();
+    else showPublic();
+  };
+</script>
+</body>
+</html>
